@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: option-info-svc
+  namespace: production
+spec:
+  type: LoadBalancer
+  selector:
+    app: option-info
+  ports:
+  - protocol: TCP
+    port: 443
+    targetPort: 8443

@@ -1,0 +1,499 @@
+{{define "title"}}Home - Option Info{{end}}
+
+{{define "nav_content"}}
+<form action="/" method="GET" style="display: flex; align-items: center; gap: 0.5rem; margin: 0;">
+    <label for="expiration" style="color: #666; font-size: 0.875rem;">Expiration:</label>
+    <select name="expiration" id="expiration" onchange="this.form.submit()"
+        style="background: white; border: 1px solid #e6e6e6; color: #333; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.875rem;">
+        {{range .Expirations}}
+        <option value="{{.}}" {{if eq . $.SelectedExpiry}}selected{{end}}>{{.}}</option>
+        {{end}}
+    </select>
+</form>
+{{end}}
+
+{{define "content"}}
+
+<div class="dashboard-layout animate-fade-in delay-2">
+    <div class="card" style="grid-area: price;">
+        <h3 style="margin-top: 0; font-size: 1.25rem; margin-bottom: 0.5rem;">XSP Price</h3>
+        <p style="font-size: 2rem; font-weight: 700; color: var(--primary-color); margin: 0;">{{.Price}}</p>
+        <p style="color: #666; line-height: 1.6; margin-top: 0.5rem;">
+            Source: <a href="https://www.google.com/finance/quote/XSP:INDEXCBOE" target="_blank"
+                style="color: var(--primary-color); text-decoration: none;">Google Finance</a>
+        </p>
+    </div>
+
+    <div class="card" style="grid-area: vix;">
+        <h3 style="margin-top: 0; font-size: 1.25rem; margin-bottom: 0.5rem;">VIX Level</h3>
+        <div style="display: flex; align-items: baseline; gap: 0.5rem;">
+            <p style="font-size: 2rem; font-weight: 700; color: var(--accent-color); margin: 0;">{{.VIX}}</p>
+            <span class="badge badge-{{.VIXContext.Color}}">{{.VIXContext.Label}}</span>
+        </div>
+        <p style="color: #666; font-size: 0.875rem; margin-top: 0.25rem; line-height: 1.4;">
+            {{.VIXContext.Desc}}
+        </p>
+
+        <div style="margin-top: 1rem; max-height: 200px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: #333; font-size: 0.85rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <th style="padding: 0.25rem; text-align: left;">Date</th>
+                        <th style="padding: 0.25rem; text-align: right;">Close</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .VIXHistory}}
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <td style="padding: 0.25rem;">{{.Date}}</td>
+                        <td style="padding: 0.25rem; text-align: right;">{{printf "%.2f" .Close}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+
+        <p style="color: #666; line-height: 1.6; margin-top: 0.5rem; font-size: 0.8rem;">
+            Source: <a href="https://www.google.com/finance/quote/VIX:INDEXCBOE" target="_blank"
+                style="color: var(--accent-color); text-decoration: none;">Google Finance</a>
+        </p>
+    </div>
+
+    <div class="card" style="grid-area: pcr;">
+        <h3 style="margin-top: 0; font-size: 1.25rem; margin-bottom: 0.5rem;">Put/Call Ratio (Range)</h3>
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: #333;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <th style="padding: 0.25rem; text-align: left;">Date</th>
+                        <th style="padding: 0.25rem; text-align: right;">PCR</th>
+                        <th style="padding: 0.25rem; text-align: right;">Call Vol</th>
+                        <th style="padding: 0.25rem; text-align: right;">Put Vol</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .PCRs}}
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <td style="padding: 0.25rem;">{{.Date}}</td>
+                        <td style="padding: 0.25rem; text-align: right; font-weight: bold; color: var(--accent-color);">
+                            {{printf "%.2f" .PCR}}</td>
+                        <td style="padding: 0.25rem; text-align: right;">{{printf "%.0f" .CallVol}}</td>
+                        <td style="padding: 0.25rem; text-align: right;">{{printf "%.0f" .PutVol}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <p style="color: #666; line-height: 1.6; margin-top: 1rem; font-size: 0.875rem;">
+            Source: <a href="https://www.cboe.com/delayed_quotes/xsp/quote_table" target="_blank"
+                style="color: var(--accent-color); text-decoration: none;">CBOE</a>
+        </p>
+    </div>
+
+    <div class="card" style="grid-area: unusual;">
+        <h3 style="margin-top: 0; font-size: 1.25rem; margin-bottom: 0.5rem;">Unusual Options Activity</h3>
+        <p style="color: #666; font-size: 0.8rem; margin-top: -0.5rem; margin-bottom: 1rem;">
+            Tracking large volume and aggressive positioning up to {{.SelectedExpiry}}. Sorted by Notional Value (Top
+            10).
+        </p>
+
+        <!-- SENTIMENT SUMMARY -->
+        <div
+            style="background: rgba(255,255,255,0.05); border-radius: 0.5rem; padding: 1rem; margin-bottom: 1rem; border: 1px solid rgba(255,255,255,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h4 style="margin: 0; font-size: 1rem; color: #333;">Smart Money Sentiment</h4>
+                {{if eq .Sentiment.Verdict "Bullish"}}
+                <span class="badge badge-green" style="font-size: 0.9rem;">BULLISH</span>
+                {{else if eq .Sentiment.Verdict "Bearish"}}
+                <span class="badge badge-red" style="font-size: 0.9rem;">BEARISH</span>
+                {{else if eq .Sentiment.Verdict "Quiet"}}
+                <span class="badge"
+                    style="background: rgba(148, 163, 184, 0.2); color: #666; border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.9rem;">QUIET</span>
+                {{else}}
+                <span class="badge"
+                    style="background: rgba(148, 163, 184, 0.2); color: #666; border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.9rem;">NEUTRAL</span>
+                {{end}}
+            </div>
+
+            <p style="margin: 0 0 0.75rem 0; font-size: 0.85rem; color: #555; line-height: 1.5;">
+                {{.Sentiment.Analysis}}
+            </p>
+
+            <!-- Visual Bar -->
+            <div style="height: 6px; background: #334155; border-radius: 3px; overflow: hidden; display: flex;">
+                {{$total := add .Sentiment.CallNotional .Sentiment.PutNotional}}
+                {{if gt $total 0.0}}
+                {{$callPct := mul (div .Sentiment.CallNotional $total) 100}}
+                <div style="width: {{$callPct}}%; background: #4ade80;"></div>
+                <div style="flex: 1; background: #f87171;"></div>
+                {{else}}
+                <div style="width: 100%; background: #475569;"></div>
+                {{end}}
+            </div>
+            <div
+                style="display: flex; justify-content: space-between; margin-top: 0.25rem; font-size: 0.75rem; color: #888;">
+                <span>Calls: ${{printf "%.1f" (div .Sentiment.CallNotional 1000000.0)}}M</span>
+                <span>Puts: ${{printf "%.1f" (div .Sentiment.PutNotional 1000000.0)}}M</span>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr; gap: 1rem;">
+            <!-- PUTS -->
+            <div>
+                <h4 style="margin: 0 0 0.5rem 0; color: #f87171;">Puts</h4>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; color: #333; font-size: 0.8rem;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                                <th style="padding: 0.25rem; text-align: left;">Expiry</th>
+                                <th style="padding: 0.25rem; text-align: right;">Strike</th>
+                                <th style="padding: 0.25rem; text-align: right;">Vol</th>
+                                <th style="padding: 0.25rem; text-align: right;">V/OI</th>
+                                <th style="padding: 0.25rem; text-align: right;">$Not.</th>
+                                <th style="padding: 0.25rem; text-align: left;">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{range .UnusualPuts}}
+                            {{$opt := .}}
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 0.25rem; white-space: nowrap;">{{.Expiry}}</td>
+                                <td style="padding: 0.25rem; text-align: right; font-weight: bold;">{{printf "%.1f"
+                                    .Strike}}</td>
+                                <td style="padding: 0.25rem; text-align: right;">{{printf "%.0f" .Volume}}</td>
+                                <td style="padding: 0.25rem; text-align: right; color: #fbbf24; font-weight: bold;">
+                                    {{printf "%.1fx" .VolOIRatio}}</td>
+                                <td style="padding: 0.25rem; text-align: right;">${{printf "%.0fk" .NotionalK}}</td>
+                                <td style="padding: 0.25rem;">
+                                    {{range .Reasons}}
+                                    <span class="badge badge-{{$opt.BadgeColor}}"
+                                        style="margin-right: 0.25rem;">{{.}}</span>
+                                    {{end}}
+                                </td>
+                            </tr>
+                            {{else}}
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 1rem; color: #888;">No unusual
+                                    puts</td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- CALLS -->
+            <div>
+                <h4 style="margin: 0 0 0.5rem 0; color: #4ade80;">Calls</h4>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse; color: #333; font-size: 0.8rem;">
+                        <thead>
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                                <th style="padding: 0.25rem; text-align: left;">Expiry</th>
+                                <th style="padding: 0.25rem; text-align: right;">Strike</th>
+                                <th style="padding: 0.25rem; text-align: right;">Vol</th>
+                                <th style="padding: 0.25rem; text-align: right;">V/OI</th>
+                                <th style="padding: 0.25rem; text-align: right;">$Not.</th>
+                                <th style="padding: 0.25rem; text-align: left;">Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{range .UnusualCalls}}
+                            {{$opt := .}}
+                            <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                                <td style="padding: 0.25rem; white-space: nowrap;">{{.Expiry}}</td>
+                                <td style="padding: 0.25rem; text-align: right; font-weight: bold;">{{printf "%.1f"
+                                    .Strike}}</td>
+                                <td style="padding: 0.25rem; text-align: right;">{{printf "%.0f" .Volume}}</td>
+                                <td style="padding: 0.25rem; text-align: right; color: #fbbf24; font-weight: bold;">
+                                    {{printf "%.1fx" .VolOIRatio}}</td>
+                                <td style="padding: 0.25rem; text-align: right;">${{printf "%.0fk" .NotionalK}}</td>
+                                <td style="padding: 0.25rem;">
+                                    {{range .Reasons}}
+                                    <span class="badge badge-{{$opt.BadgeColor}}"
+                                        style="margin-right: 0.25rem;">{{.}}</span>
+                                    {{end}}
+                                </td>
+                            </tr>
+                            {{else}}
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 1rem; color: #888;">No unusual
+                                    calls</td>
+                            </tr>
+                            {{end}}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .text-resistance {
+            color: #fca5a5;
+        }
+
+        .text-support {
+            color: #4ade80;
+        }
+
+        .bg-resistance {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+        }
+
+        .bg-support {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+        }
+
+        .bg-neutral {
+            background: rgba(148, 163, 184, 0.2);
+            color: #666;
+        }
+
+
+
+        .badge {
+            display: inline-block;
+            padding: 0.25em 0.5em;
+            font-size: 0.7em;
+            font-weight: 600;
+            line-height: 1;
+            text-align: center;
+            white-space: nowrap;
+            vertical-align: baseline;
+            border-radius: 0.25rem;
+            margin-left: 0.5rem;
+        }
+
+        .badge-green {
+            background-color: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .badge-red {
+            background-color: rgba(239, 68, 68, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .dashboard-layout {
+            display: grid;
+            gap: 0.5rem;
+            grid-template-columns: 1fr;
+            grid-template-areas:
+                "price"
+                "vix"
+                "pcr"
+                "darkpool"
+                "unusual"
+                "em"
+                "scenario"
+                "events";
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr 1fr;
+                grid-template-areas:
+                    "price vix"
+                    "pcr darkpool"
+                    "unusual unusual"
+                    "em scenario"
+                    "events events";
+            }
+        }
+    </style>
+
+    <!-- Economic Events Section -->
+    <div class="card" style="grid-area: events;">
+        <h3 style="margin-top: 0; font-size: 1.25rem; margin-bottom: 0.5rem;">Upcoming Impact Events</h3>
+        <p style="color: #666; font-size: 0.8rem; margin-top: -0.5rem; margin-bottom: 1rem;">
+            High-impact economic events through {{.SelectedExpiry}} that could influence XSP volatility.
+        </p>
+        {{if .Events}}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; color: #333; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <th style="padding: 0.5rem; text-align: left;">Date</th>
+                        <th style="padding: 0.5rem; text-align: left;">Time</th>
+                        <th style="padding: 0.5rem; text-align: left;">Event</th>
+                        <th style="padding: 0.5rem; text-align: left;">Impact</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Events}}
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        <td style="padding: 0.5rem; white-space: nowrap;">{{.Date}}</td>
+                        <td style="padding: 0.5rem; white-space: nowrap; color: #666;">{{.Time}}</td>
+                        <td style="padding: 0.5rem;">
+                            <div
+                                style="font-weight: 600; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                {{.Event}}
+                                {{if contains .Event "Earnings"}}
+                                <span class="badge"
+                                    style="background: rgba(96, 165, 250, 0.2); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.3); font-size: 0.75rem; margin-left: 0;">EARNINGS</span>
+                                {{end}}
+                            </div>
+                            <div style="font-size: 0.8rem; color: #666; margin-top: 0.25rem;">
+                                {{.Description}}</div>
+                        </td>
+                        <td style="padding: 0.5rem;">
+                            {{if eq .Importance "High"}}
+                            <span class="badge badge-red" style="font-size: 0.85rem;">HIGH</span>
+                            {{else if eq .Importance "Medium"}}
+                            <span class="badge"
+                                style="background: rgba(251, 191, 36, 0.2); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); font-size: 0.85rem;">MEDIUM</span>
+                            {{else}}
+                            <span class="badge"
+                                style="background: rgba(148, 163, 184, 0.2); color: #666; border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.85rem;">LOW</span>
+                            {{end}}
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{else}}
+        <div
+            style="text-align: center; padding: 2rem; background: rgba(255,255,255,0.03); border-radius: 0.5rem; border: 1px dashed rgba(255,255,255,0.1);">
+            <p style="color: #888; margin: 0; font-size: 0.95rem;">
+                📅 No significant economic events scheduled through {{.SelectedExpiry}}
+            </p>
+        </div>
+        {{end}}
+    </div>
+
+
+    <div class="card" style="min-width: 0; grid-area: em;">
+        <h3 style="margin-top: 0; font-size: 1.25rem; margin-bottom: 0.5rem;">Expected Move & Levels</h3>
+        <div>
+            <table style="width: 100%; border-collapse: collapse; color: #333; font-size: 0.9rem;">
+                <thead>
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
+                        <th style="padding: 0.25rem 0.5rem; text-align: left; white-space: nowrap; width: 1%;">Level
+                        </th>
+                        <th style="padding: 0.25rem 0.5rem; text-align: right;">Price</th>
+                        <th style="padding: 0.25rem 0.5rem; text-align: right;">Type</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Levels}}
+                    <tr style="border-bottom: 1px solid rgba(255, 255, 255, 0.05);">
+                        {{if eq .Type "Resistance"}}
+                        <td style="padding: 0.25rem 0.5rem; white-space: nowrap; width: 1%;" class="text-resistance">
+                            {{.Name}}
+                            {{if .Badge}}
+                            <span class="badge badge-{{.BadgeColor}}">{{.Badge}}</span>
+                            {{end}}
+                        </td>
+                        <td style="padding: 0.25rem 0.5rem; text-align: right; font-weight: bold;"
+                            class="text-resistance">
+                            {{printf "%.2f" .Price}}</td>
+                        {{else if eq .Type "Support"}}
+                        <td style="padding: 0.25rem 0.5rem; white-space: nowrap; width: 1%;" class="text-support">
+                            {{.Name}}
+                            {{if .Badge}}
+                            <span class="badge badge-{{.BadgeColor}}">{{.Badge}}</span>
+                            {{end}}
+                        </td>
+                        <td style="padding: 0.25rem 0.5rem; text-align: right; font-weight: bold;" class="text-support">
+                            {{printf "%.2f" .Price}}</td>
+                        {{else}}
+                        <td style="padding: 0.25rem 0.5rem; white-space: nowrap; width: 1%;">
+                            {{.Name}}
+                            {{if .Badge}}
+                            <span class="badge badge-{{.BadgeColor}}">{{.Badge}}</span>
+                            {{end}}
+                        </td>
+                        <td style="padding: 0.25rem 0.5rem; text-align: right; font-weight: bold;">{{printf "%.2f"
+                            .Price}}
+                        </td>
+                        {{end}}
+                        <td style="padding: 0.25rem 0.5rem; text-align: right;">
+                            <span
+                                style="padding: 0.2rem 0.4rem; border-radius: 9999px; font-size: 0.7rem; font-weight: bold;"
+                                class="{{if eq .Type " Resistance"}}bg-resistance{{else if eq .Type "Support"
+                                }}bg-support{{else}}bg-neutral{{end}}">
+                                {{.Type}}
+                            </span>
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        <p style="color: #666; line-height: 1.6; margin-top: 1rem; font-size: 0.875rem;">
+            Source:
+            <a href="https://www.google.com/finance/quote/XSP:INDEXCBOE" target="_blank"
+                style="color: var(--primary-color); text-decoration: none;">Google Finance</a> &
+            <a href="https://www.cboe.com/delayed_quotes/xsp/quote_table" target="_blank"
+                style="color: var(--accent-color); text-decoration: none;">CBOE</a>
+        </p>
+    </div>
+
+    <div class="card" style="grid-area: scenario;">
+        <h3 style="margin-top: 0; font-size: 1.25rem; margin-bottom: 0.5rem;">Market Scenario</h3>
+        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 1rem 1rem;">
+            <div>
+                <span
+                    style="font-size: 0.875rem; color: #666; display: block; margin-bottom: 0.25rem;">Condition</span>
+                <span style="font-size: 0.95rem; font-weight: 600;">{{.Scenario.Condition}}</span>
+            </div>
+            <div>
+                <span
+                    style="font-size: 0.875rem; color: #666; display: block; margin-bottom: 0.25rem;">PCR
+                    State</span>
+                <span style="font-size: 0.95rem; font-weight: 600;">{{.Scenario.PCRState}}</span>
+            </div>
+            <div>
+                <span
+                    style="font-size: 0.875rem; color: #666; display: block; margin-bottom: 0.25rem;">Momentum
+                    (RSI)</span>
+                <span style="font-size: 0.95rem; font-weight: 600;">
+                    {{printf "%.2f" .Scenario.RSI}}
+                    <span style="font-size: 0.8rem; opacity: 0.7; font-weight: 400;">({{.Scenario.RSIState}})</span>
+                </span>
+            </div>
+            <div>
+                <span
+                    style="font-size: 0.875rem; color: #666; display: block; margin-bottom: 0.25rem;">Vol
+                    Skew <span
+                        style="opacity: 0.7; font-weight: 400; font-size: 0.8rem;">({{.Skew.ExpiryLabel}})</span></span>
+                <span style="font-size: 0.95rem; font-weight: 600; color: {{if eq .Skew.Color " red"}}#ef4444{{else if
+                    eq .Skew.Color "green" }}#22c55e{{else}}rgba(255,255,255,0.9){{end}};">
+                    {{.Skew.Type}}
+                    <span style="font-size: 0.8rem; opacity: 0.7; font-weight: 400; display: block;">{{printf "%.2f"
+                        .Skew.Value}}</span>
+                </span>
+            </div>
+            <div style="grid-column: span 4;">
+                <span
+                    style="font-size: 0.875rem; color: #666; display: block; margin-bottom: 0.25rem;">Why?
+                    (The Mechanics)</span>
+                <span
+                    style="font-size: 0.95rem; font-weight: 500; line-height: 1.4; display: block; white-space: pre-line;">{{.Scenario.Mechanics}}</span>
+            </div>
+            <div style="grid-column: span 4;">
+                <div style="display: flex; gap: 1rem;">
+                    <div style="flex: 1;">
+                        <span
+                            style="font-size: 0.875rem; color: #666; display: block; margin-bottom: 0.25rem;">Action
+                            (The Move)</span>
+                        <span style="font-size: 1.1rem; font-weight: 700;">{{.Scenario.Action}}</span>
+                    </div>
+                    <div style="flex: 1; border-left: 1px solid rgba(255,255,255,0.1); padding-left: 1rem;">
+                        <span
+                            style="font-size: 0.875rem; color: #666; display: block; margin-bottom: 0.25rem;">Strategy
+                            (The Play)</span>
+                        <span style="font-size: 1.1rem; font-weight: 700; color: #fbbf24;">{{.Scenario.Strategy}}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{end}}

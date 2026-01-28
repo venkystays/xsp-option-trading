@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XSP Option Trading Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="logo">Option Info</a>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <label for="expiration" style="color: #666; font-size: 0.875rem;">Expiration:</label>
+                    <select name="expiration" id="expiration" onchange="changeExpiration(this.value)"
+                        style="background: white; border: 1px solid #e6e6e6; color: #333; padding: 0.25rem 0.5rem; border-radius: 0.25rem; font-size: 0.875rem;">
+                        <option>Loading...</option>
+                    </select>
+                </div>
+                <button onclick="refreshData()" style="background: var(--primary-color); color: white; border: none; padding: 0.25rem 0.75rem; border-radius: 0.25rem; cursor: pointer; font-size: 0.875rem;">
+                    Refresh
+                </button>
+            </div>
+        </header>
+
+        <h1 style="margin-bottom: 0;">XSP Options Dashboard</h1>
+        <p class="subtitle">Real-time options analysis for the S&P 500 Mini Index</p>
+
+        <div class="dashboard-layout animate-fade-in">
+            <!-- Price Card -->
+            <div class="card" id="price" style="grid-area: price;">
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- VIX Card -->
+            <div class="card" id="vix" style="grid-area: vix;">
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- PCR Card -->
+            <div class="card" id="pcr" style="grid-area: pcr;">
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Dark Pool Card -->
+            <div class="card" id="darkpool" style="grid-area: darkpool;">
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Unusual Activity Card -->
+            <div class="card" id="unusual" style="grid-area: unusual;">
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Expected Move Card -->
+            <div class="card" id="em" style="grid-area: em;">
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Scenario Card -->
+            <div class="card" id="scenario" style="grid-area: scenario;">
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+
+            <!-- Events Card -->
+            <div class="card" id="events" style="grid-area: events;">
+                <div class="loading-placeholder">
+                    <div class="spinner"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>
+                Data sources:
+                <a href="https://www.cboe.com" target="_blank">CBOE</a> |
+                <a href="https://finance.yahoo.com" target="_blank">Yahoo Finance</a> |
+                <a href="https://squeezemetrics.com" target="_blank">SqueezeMetrics</a>
+            </p>
+            <p style="font-size: 0.8rem; margin-top: 0.5rem;">
+                Built with Go + WebAssembly. No server required.
+            </p>
+        </footer>
+    </div>
+
+    <!-- WASM Runtime -->
+    <script src="wasm_exec.js"></script>
+    <script>
+        // Initialize WASM
+        const go = new Go();
+
+        async function loadWasm() {
+            try {
+                const result = await WebAssembly.instantiateStreaming(
+                    fetch("main.wasm"),
+                    go.importObject
+                );
+                go.run(result.instance);
+                console.log("WASM loaded successfully");
+            } catch (err) {
+                console.error("Failed to load WASM:", err);
+                document.querySelectorAll('.card').forEach(card => {
+                    card.innerHTML = `
+                        <div style="padding: 1rem; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 0.5rem; color: #ef4444;">
+                            <strong>Error:</strong> Failed to load application. Please refresh the page.
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        loadWasm();
+    </script>
+</body>
+</html>

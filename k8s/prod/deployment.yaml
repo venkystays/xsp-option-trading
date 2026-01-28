@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: option-info
+  namespace: production
+  labels:
+    app: option-info
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: option-info
+  template:
+    metadata:
+      labels:
+        app: option-info
+    spec:
+      containers:
+      - name: tailscale
+        image: tailscale/tailscale:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: TS_AUTHKEY
+          valueFrom:
+            secretKeyRef:
+              name: tailscale-auth
+              key: TS_AUTHKEY
+        - name: TS_HOSTNAME
+          value: option-info
+        - name: TS_USERSPACE
+          value: "true"
+        - name: TS_KUBE_SECRET
+          value: "tailscale-state"
+        volumeMounts:
+        - name: certs
+          mountPath: /certs
+        lifecycle:
+          postStart:
+            exec:
+              command: ["/bin/sh", "-c", "(sleep 15; until tailscale status; do sleep 5; done; DOMAIN=option-info.snapper-delta.ts.net; cd /; tailscale cert ${DOMAIN} 2>/certs/err.log; if [ -f ${DOMAIN}.crt ]; then cp ${DOMAIN}.crt /certs/cert.pem; cp ${DOMAIN}.key /certs/key.pem; fi) &"]
+      - name: option-info
+        image: option-info:latest
+        imagePullPolicy: Never
+        env:
+        - name: DB_PATH
+          value: "/data/option-info-sqlite.db"
+        - name: RPID
+          value: "option-info.snapper-delta.ts.net"
+        - name: RP_ORIGINS
+          value: "https://option-info.snapper-delta.ts.net:8443"
+        ports:
+        - containerPort: 8443
+        volumeMounts:
+        - name: db-storage
+          mountPath: /data
+        - name: certs
+          mountPath: /certs
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8443
+            scheme: HTTPS
+          initialDelaySeconds: 30
+          periodSeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8443
+            scheme: HTTPS
+          initialDelaySeconds: 25
+          periodSeconds: 10
+      volumes:
+      - name: db-storage
+        persistentVolumeClaim:
+          claimName: option-info-db-pvc
+      - name: certs
+        emptyDir: {}

@@ -1,0 +1,229 @@
+:root {
+    --bg-color: #fdfbf7;
+    --text-color: #333333;
+    --heading-color: #111111;
+    --primary-color: #d97757;
+    --secondary-color: #e6e6e6;
+    --accent-color: #8da399;
+    --card-bg: #ffffff;
+    --card-border: #eaeaea;
+    --font-serif: 'Newsreader', serif;
+    --font-sans: 'Inter', sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-serif);
+    color: var(--heading-color);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    margin-top: 0;
+}
+
+h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+h2 { font-size: 1.75rem; margin-bottom: 1rem; }
+h3 { font-size: 1.25rem; margin-bottom: 0.75rem; }
+
+p.subtitle {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: #666;
+    font-style: italic;
+    margin-bottom: 2rem;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--secondary-color);
+    margin-bottom: 2.5rem;
+}
+
+.logo {
+    font-family: var(--font-serif);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--heading-color);
+    text-decoration: none;
+}
+
+/* layout */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+/* Cards */
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    box-shadow: 0 8px 16px rgba(0,0,0,0.04);
+    transform: translateY(-2px);
+    border-color: #d1d1d1;
+}
+
+/* Scenario Card Special Styling */
+.scenario-card {
+    border-left: 4px solid transparent;
+}
+.scenario-green { border-left-color: #6b8e23; background: #f7faf0; }
+.scenario-red { border-left-color: #cd5c5c; background: #fff5f5; }
+.scenario-amber { border-left-color: #daa520; background: #fffaf0; }
+.scenario-blue { border-left-color: #4682b4; background: #f0f8ff; }
+.scenario-gray { border-left-color: #a9a9a9; background: #fafafa; }
+
+/* Tables */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+th {
+    text-align: left;
+    font-weight: 600;
+    color: #555;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--secondary-color);
+    font-family: var(--font-sans);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+}
+td {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+tr:last-child td { border-bottom: none; }
+
+/* Utilities */
+.text-right { text-align: right; }
+.text-green { color: #558b2f; font-weight: 500; }
+.text-red { color: #c62828; font-weight: 500; }
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #f0f0f0;
+    color: #555;
+}
+.badge-green { background: #e8f5e9; color: #2e7d32; }
+.badge-red { background: #ffebee; color: #c62828; }
+.badge-blue { background: #e3f2fd; color: #1565c0; }
+
+/* Animations */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.animate-fade-in { animation: fadeIn 0.6s ease-out forwards; }
+
+/* Footer */
+footer {
+    border-top: 1px solid var(--secondary-color);
+    margin-top: 4rem;
+    padding-top: 2rem;
+    color: #888;
+}
+footer a { color: var(--primary-color); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+    .container {
+        padding: 1rem;
+    }
+
+    h1 { font-size: 1.75rem; }
+    h2 { font-size: 1.5rem; }
+    h3 { font-size: 1.125rem; }
+
+    p.subtitle {
+        font-size: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .logo {
+        font-size: 1.25rem;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .card {
+        padding: 1rem;
+        overflow-x: auto;
+    }
+
+    /* Make tables scrollable on mobile */
+    table {
+        font-size: 0.875rem;
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    th {
+        font-size: 0.7rem;
+        padding: 0.4rem 0.5rem;
+    }
+
+    td {
+        padding: 0.6rem 0.5rem;
+    }
+
+    /* Ensure table rows stay on one line */
+    tbody, thead, tr {
+        display: table;
+        width: 100%;
+        table-layout: auto;
+    }
+
+    /* Make badges smaller on mobile */
+    .badge {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.4rem;
+    }
+
+    footer {
+        font-size: 0.8rem;
+        margin-top: 2rem;
+    }
+}

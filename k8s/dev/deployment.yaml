@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: option-info-dev
+  namespace: development
+  labels:
+    app: option-info-dev
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: option-info-dev
+  template:
+    metadata:
+      labels:
+        app: option-info-dev
+    spec:
+      containers:
+      - name: tailscale
+        image: tailscale/tailscale:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: TS_AUTHKEY
+          valueFrom:
+            secretKeyRef:
+              name: tailscale-auth
+              key: TS_AUTHKEY
+        - name: TS_HOSTNAME
+          value: option-info-dev
+        - name: TS_USERSPACE
+          value: "true"
+        - name: TS_KUBE_SECRET
+          value: "tailscale-state-dev"
+        volumeMounts:
+        - name: certs
+          mountPath: /certs
+        resources:
+          requests:
+            cpu: 50m
+            memory: 64Mi
+          limits:
+            cpu: 100m
+            memory: 128Mi
+        lifecycle:
+          postStart:
+            exec:
+              command: ["/bin/sh", "-c", "(sleep 15; until tailscale status; do sleep 5; done; DOMAIN=option-info-dev.snapper-delta.ts.net; cd /; tailscale cert ${DOMAIN} 2>/certs/err.log; if [ -f ${DOMAIN}.crt ]; then cp ${DOMAIN}.crt /certs/cert.pem; cp ${DOMAIN}.key /certs/key.pem; echo 'Provisioned' > /certs/status.txt; fi) &"]
+      - name: option-info
+        image: option-info:dev
+        imagePullPolicy: Never
+        env:
+        - name: DB_PATH
+          value: "/data/option-info-sqlite.db"
+        - name: RPID
+          value: "option-info-dev.snapper-delta.ts.net"
+        - name: RP_ORIGINS
+          value: "https://option-info-dev.snapper-delta.ts.net:8443,http://localhost:8080"
+        ports:
+        - containerPort: 8080
+        - containerPort: 8443
+        volumeMounts:
+        - name: db-storage
+          mountPath: /data
+        - name: certs
+          mountPath: /certs
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 200m
+            memory: 256Mi
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 20
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 15
+      volumes:
+      - name: db-storage
+        persistentVolumeClaim:
+          claimName: option-info-db-pvc
+      - name: certs
+        emptyDir: {}

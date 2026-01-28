@@ -1,0 +1,14 @@
+# Project Rules
+
+## Git Workflow
+- **NEVER** merge a feature branch (`feature/*`) directly into `main`.
+- **NEVER** automatically merge ANY branch. You must **ALWAYS ASK for explicit user approval** before running any `git merge` command.
+- **ALWAYS** delete the feature branch after it has been merged into `develop`.
+- **Flow**: `feature/*` -> `develop` -> `main`.
+
+## UI/UX
+- UI should be appealing and beautiful.
+- Use distinct colors for visual indicators (Red/Green badges, etc.).
+
+## Operations
+- **Server Restart**: ALWAYS restart the server from the `main` branch after merging `develop` into `main`.
